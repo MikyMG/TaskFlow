@@ -7,11 +7,9 @@ import 'tasks_view_model.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TasksViewModel>();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mis tareas'),
@@ -22,6 +20,11 @@ class TaskListScreen extends StatelessWidget {
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
+          ),
+          IconButton(
+            tooltip: 'Configuración',
+            onPressed: () => context.push('/settings'),
+            icon: const Icon(Icons.settings),
           ),
         ],
       ),
@@ -42,20 +45,15 @@ class TaskListScreen extends StatelessWidget {
 
   Future<void> _openForm(BuildContext context) async {
     final draft = await context.push<TaskDraft>('/new');
-
     if (draft == null || !context.mounted) return;
-
     final viewModel = context.read<TasksViewModel>();
-
     if (viewModel.isSaving) return;
-
     try {
       await viewModel.createTask(
         draft.title,
         draft.description,
         draft.priority,
       );
-
       if (context.mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('Tarea creada')));
@@ -73,7 +71,6 @@ class TaskListScreen extends StatelessWidget {
     if (viewModel.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-
     if (viewModel.errorMessage != null) {
       return Center(
         child: Column(
@@ -89,7 +86,6 @@ class TaskListScreen extends StatelessWidget {
         ),
       );
     }
-
     if (viewModel.isEmpty) {
       return Center(
         child: Column(
@@ -105,7 +101,6 @@ class TaskListScreen extends StatelessWidget {
         ),
       );
     }
-
     return RefreshIndicator(
       onRefresh: () => context.read<TasksViewModel>().loadTasks(),
       child: ListView.builder(
@@ -114,7 +109,6 @@ class TaskListScreen extends StatelessWidget {
         itemCount: viewModel.tasks.length,
         itemBuilder: (context, index) {
           final task = viewModel.tasks[index];
-
           return Card(
             child: ListTile(
               leading: Icon(
